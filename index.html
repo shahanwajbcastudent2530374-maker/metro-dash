@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Metro Dash — AAA 3D Endless Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <button id="btn-pause" class="glass-btn icon-btn" title="Pause (Esc / P)">⏸</button>
+        <button id="btn-mute" class="glass-btn icon-btn" title="Toggle Sound (M)">🔊</button>
+        <div id="time-badge" class="glass-pill time-badge">☀️ DAY</div>
+      </div>
+
+      <div class="hud-right">
+        <div class="hud-score-row">
+          <div class="multiplier-badge"><span id="hud-multiplier">x1</span></div>
+          <div class="glass-pill score-pill"><span id="hud-score">000000</span></div>
+        </div>
+        <div class="glass-pill coin-pill">
+          <span class="coin-icon">🪙</span>
+          <span id="hud-coins">0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Event Toasts -->
+    <div id="toast-container"></div>
+
+    <!-- Active Power-ups -->
+    <div id="powerup-bars"></div>
+
+    <div class="hud-bottom">
+      <div class="hud-bottom-left">
+        <button id="hoverboard-hint" class="hoverboard-badge" title="Activate Hoverboard (Shift / H)">
+          <span class="hb-icon">🛹</span>
+          <span id="hb-count">3</span>
+          <span class="hb-key">[SHIFT / H]</span>
+        </button>
+        <div id="mission-hud" class="glass-pill mission-hud">
+          <span id="mission-hud-text">🎯 Mission: 0/50 Coins</span>
+        </div>
+      </div>
+      <div id="stumble-warning" class="stumble-warning hidden">⚠️ GUARD ON YOUR TAIL!</div>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen" class="overlay">
+    <div class="start-layout">
+      <div class="glass-card title-card">
+        <div class="badge-top">ENDLESS 3D RUNNER</div>
+        <h1 class="game-title">METRO<span>DASH</span></h1>
+        <p class="subtitle">Sprint across realistic city rails, dodge express trains & outrun the Inspector.</p>
+
+        <div class="stats-summary">
+          <div class="summary-chip">🏆 BEST <strong id="menu-highscore">0</strong></div>
+          <div class="summary-chip">🪙 BANK <strong id="menu-bank">0</strong></div>
+        </div>
+
+        <!-- Character Selector -->
+        <div class="char-selector">
+          <div class="section-label">SELECT RUNNER</div>
+          <div id="char-cards" class="char-cards"></div>
+        </div>
+
+        <button id="btn-play" class="primary-btn">TAP TO RUN</button>
+
+        <div class="menu-actions">
+          <button id="btn-missions" class="glass-btn menu-sub-btn">🎯 Missions</button>
+          <button id="btn-settings" class="glass-btn menu-sub-btn">⚙️ Settings</button>
+        </div>
+
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> <span>Lane</span></div>
+          <div class="ctrl-item"><kbd>↑</kbd> / <kbd>W</kbd> / <kbd>Space</kbd> <span>Jump</span></div>
+          <div class="ctrl-item"><kbd>↓</kbd> / <kbd>S</kbd> <span>Slide</span></div>
+          <div class="ctrl-item"><kbd>Shift</kbd> / <kbd>H</kbd> <span>Hoverboard</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-screen" class="overlay hidden">
+    <div class="glass-card modal-card">
+      <h2>⚙️ SETTINGS</h2>
+
+      <div class="setting-group">
+        <label class="section-label">GRAPHICS QUALITY</label>
+        <div class="quality-pills" id="quality-pills">
+          <button class="q-pill" data-q="low">Low</button>
+          <button class="q-pill" data-q="medium">Medium</button>
+          <button class="q-pill active" data-q="high">High</button>
+          <button class="q-pill" data-q="ultra">Ultra</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <label class="section-label">MUSIC VOLUME <span id="music-vol-val">70%</span></label>
+        <input type="range" id="slider-music" min="0" max="100" value="70" class="range-slider" />
+      </div>
+
+      <div class="setting-group">
+        <label class="section-label">SFX VOLUME <span id="sfx-vol-val">85%</span></label>
+        <input type="range" id="slider-sfx" min="0" max="100" value="85" class="range-slider" />
+      </div>
+
+      <button id="btn-close-settings" class="primary-btn">DONE</button>
+    </div>
+  </div>
+
+  <!-- Missions Modal -->
+  <div id="missions-screen" class="overlay hidden">
+    <div class="glass-card modal-card">
+      <h2>🎯 MISSIONS</h2>
+      <p class="subtitle">Complete missions during runs to earn bonus coins!</p>
+      <div id="missions-list" class="missions-list"></div>
+      <button id="btn-close-missions" class="primary-btn">CLOSE</button>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pause-screen" class="overlay hidden">
+    <div class="glass-card modal-card">
+      <h2>PAUSED</h2>
+      <button id="btn-resume" class="primary-btn">RESUME</button>
+      <button id="btn-pause-settings" class="glass-btn menu-sub-btn" style="width:100%;margin-bottom:10px;">⚙️ Settings</button>
+      <button id="btn-restart-pause" class="secondary-btn">RESTART</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-screen" class="overlay hidden">
+    <div class="glass-card modal-card gameover-card">
+      <div class="crash-badge">BUSTED!</div>
+      <h2>RUN OVER</h2>
+
+      <div class="results-box">
+        <div class="result-row">
+          <span>FINAL SCORE</span>
+          <strong id="final-score" class="score-big">0</strong>
+        </div>
+        <div class="result-row">
+          <span>COINS COLLECTED</span>
+          <strong id="final-coins" class="gold-text">0</strong>
+        </div>
+        <div class="result-row">
+          <span>DISTANCE</span>
+          <strong id="final-distance">0m</strong>
+        </div>
+        <div class="result-row">
+          <span>NEAR MISSES</span>
+          <strong id="final-nearmiss" class="cyan-text">0</strong>
+        </div>
+        <div class="result-row best-row">
+          <span>BEST SCORE</span>
+          <strong id="final-best">0</strong>
+        </div>
+      </div>
+
+      <div id="new-record-banner" class="new-record hidden">🎉 NEW HIGH SCORE!</div>
+
+      <button id="btn-retry" class="primary-btn">PLAY AGAIN</button>
+      <button id="btn-menu" class="secondary-btn">MAIN MENU</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
